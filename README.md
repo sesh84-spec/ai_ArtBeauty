@@ -1,9 +1,53 @@
 # ArtBeauty (Flask + Telegram + OpenAI)
 
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![Telegram Bot API](https://img.shields.io/badge/Telegram-bot-26A5E4?logo=telegram&logoColor=white)](https://core.telegram.org/bots)
+[![OpenAI](https://img.shields.io/badge/OpenAI-API-000000?logo=openai&logoColor=white)](https://platform.openai.com/)
+
 This project provides:
 - Web chat endpoint: `POST /api/chat`
 - Telegram bot booking flow (polling or webhook)
 - Booking persistence to Google Sheets + Telegram admin notifications
+
+## Quick start (Windows)
+
+### 1) Setup
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+```
+
+Fill `.env` with:
+- `OPENAI_API_KEY`
+- `TELEGRAM_BOT_TOKEN` (for bot)
+- `TELEGRAM_ADMIN_CHAT_ID` (for admin notifications)
+- `GOOGLE_SHEETS_SPREADSHEET_ID` + `GOOGLE_APPLICATION_CREDENTIALS` (for Google Sheets)
+
+### 2) Run
+
+- Flask only: `start_flask.bat`
+- Bot only (polling): `start_bot.bat`
+- Flask + bot (polling): `start_full_demo.bat`
+
+### 3) Smoke test
+
+```bash
+python smoke_test.py
+```
+
+### 4) Make local backend reachable from Tilda (optional)
+
+If you want to test the chat widget on a public Tilda page, expose your local Flask with a tunnel:
+
+```bash
+cloudflared.exe tunnel --url http://localhost:5000
+```
+
+Then set `API_BASE` in the Tilda HTML widget to the printed `https://*.trycloudflare.com` URL.
 
 ## Local run (Windows)
 
