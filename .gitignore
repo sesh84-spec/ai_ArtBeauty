@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+.Python
+*.log
+
+# Secrets
+.env
+credentials.json
+test-bot-*.json
+*.pem
+*.key
+
+# Virtualenvs
+.venv/
+venv/
+ENV/
+
+# OS/IDE
+.vscode/
+
+# Large/binary artifacts in this folder
+*.exe
+*.zip
+*.docx
+*.code-workspace
+

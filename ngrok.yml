@@ -1,0 +1,14 @@
+version: "2"
+authtoken: ${NGROK_AUTHTOKEN}
+region: ${NGROK_REGION}
+tunnels:
+  flask:
+    addr: 5000
+    proto: http
+    inspect: false
+
+
+
+
+
+

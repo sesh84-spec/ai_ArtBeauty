@@ -1,0 +1,26 @@
+[Unit]
+Description=ArtBeauty Flask/Telegram service
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/opt/artbeauty
+
+# Load environment variables (create this file on server)
+EnvironmentFile=/etc/artbeauty/artbeauty.env
+
+# Virtualenv gunicorn
+ExecStart=/opt/artbeauty/.venv/bin/gunicorn -c /opt/artbeauty/gunicorn.conf.py wsgi:app
+Restart=always
+RestartSec=3
+
+# Basic hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
+

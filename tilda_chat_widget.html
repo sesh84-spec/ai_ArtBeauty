@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArtBeauty Chat Widget</title>
+  <style>
+    #ab-widget {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      width: 320px;
+      height: 420px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+    #ab-header {
+      background: linear-gradient(135deg, #ff7fbf, #ff4fa4);
+      color: #fff;
+      padding: 12px;
+      font-weight: bold;
+      text-align: center;
+    }
+    #ab-messages {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      background: #fafafa;
+    }
+    .msg {
+      margin: 6px 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      max-width: 90%;
+      line-height: 1.35;
+    }
+    .user { background: #e8f0ff; align-self: flex-end; }
+    .bot { background: #ffe8f2; align-self: flex-start; }
+    #ab-input-row {
+      display: flex;
+      border-top: 1px solid #eee;
+    }
+    #ab-input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      outline: none;
+    }
+    #ab-send {
+      border: none;
+      background: #ff4fa4;
+      color: #fff;
+      padding: 0 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="ab-widget">
+    <div id="ab-header">ArtBeauty Онлайн</div>
+    <div id="ab-messages"></div>
+    <div id="ab-input-row">
+      <input id="ab-input" type="text" placeholder="Задайте вопрос..." />
+      <button id="ab-send">➤</button>
+    </div>
+  </div>
+
+  <script>
+    const apiUrl = "/api/chat"; // проксируйте через ваш домен/ngrok
+    const messagesEl = document.getElementById("ab-messages");
+    const inputEl = document.getElementById("ab-input");
+    const sendEl = document.getElementById("ab-send");
+
+    function appendMessage(text, cls) {
+      const el = document.createElement("div");
+      el.className = `msg ${cls}`;
+      el.textContent = text;
+      messagesEl.appendChild(el);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const text = inputEl.value.trim();
+      if (!text) return;
+      appendMessage(text, "user");
+      inputEl.value = "";
+      try {
+        const res = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text }),
+        });
+        const data = await res.json();
+        appendMessage(data.reply || "Ошибка, попробуйте позже", "bot");
+      } catch (err) {
+        appendMessage("Сеть недоступна, попробуйте позже", "bot");
+      }
+    }
+
+    sendEl.addEventListener("click", sendMessage);
+    inputEl.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
