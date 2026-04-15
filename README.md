@@ -5,14 +5,14 @@
 [![Telegram Bot API](https://img.shields.io/badge/Telegram-bot-26A5E4?logo=telegram&logoColor=white)](https://core.telegram.org/bots)
 [![OpenAI](https://img.shields.io/badge/OpenAI-API-000000?logo=openai&logoColor=white)](https://platform.openai.com/)
 
-This project provides:
-- Web chat endpoint: `POST /api/chat`
-- Telegram bot booking flow (polling or webhook)
-- Booking persistence to Google Sheets + Telegram admin notifications
+Проект предоставляет:
+- Web-чат API: `POST /api/chat`
+- Telegram-бот для записи (polling или webhook)
+- Сохранение заявок в Google Sheets + уведомления в Telegram админам
 
-## Quick start (Windows)
+## Быстрый старт (Windows)
 
-### 1) Setup
+### 1) Установка
 
 ```bash
 python -m venv .venv
@@ -21,17 +21,17 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
-Fill `.env` with:
+Заполните `.env`:
 - `OPENAI_API_KEY`
-- `TELEGRAM_BOT_TOKEN` (for bot)
-- `TELEGRAM_ADMIN_CHAT_ID` (for admin notifications)
-- `GOOGLE_SHEETS_SPREADSHEET_ID` + `GOOGLE_APPLICATION_CREDENTIALS` (for Google Sheets)
+- `TELEGRAM_BOT_TOKEN` (для бота)
+- `TELEGRAM_ADMIN_CHAT_ID` (куда слать уведомления админам)
+- `GOOGLE_SHEETS_SPREADSHEET_ID` + `GOOGLE_APPLICATION_CREDENTIALS` (для Google Sheets)
 
-### 2) Run
+### 2) Запуск
 
-- Flask only: `start_flask.bat`
-- Bot only (polling): `start_bot.bat`
-- Flask + bot (polling): `start_full_demo.bat`
+- Только Flask: `start_flask.bat`
+- Только бот (polling): `start_bot.bat`
+- Flask + бот (polling): `start_full_demo.bat`
 
 ### 3) Smoke test
 
@@ -39,19 +39,19 @@ Fill `.env` with:
 python smoke_test.py
 ```
 
-### 4) Make local backend reachable from Tilda (optional)
+### 4) Доступ к локальному бэкенду из Tilda (опционально)
 
-If you want to test the chat widget on a public Tilda page, expose your local Flask with a tunnel:
+Чтобы протестировать виджет на опубликованной странице Tilda, пробросьте локальный Flask наружу через туннель:
 
 ```bash
 cloudflared.exe tunnel --url http://localhost:5000
 ```
 
-Then set `API_BASE` in the Tilda HTML widget to the printed `https://*.trycloudflare.com` URL.
+Затем укажите `API_BASE` в HTML-виджете на Tilda равным выданному `https://*.trycloudflare.com` URL.
 
-## Local run (Windows)
+## Локальный запуск (Windows)
 
-Install dependencies:
+Установка зависимостей:
 
 ```bash
 python -m venv .venv
@@ -59,36 +59,36 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Run:
-- Flask only: `start_flask.bat`
-- Bot only (polling): `start_bot.bat`
-- Flask + bot (polling): `start_full_demo.bat`
-- Webhook demo: `start_webhook.bat`
+Запуск:
+- Только Flask: `start_flask.bat`
+- Только бот (polling): `start_bot.bat`
+- Flask + бот (polling): `start_full_demo.bat`
+- Webhook-демо: `start_webhook.bat`
 
-## GitHub / security notes
+## GitHub / заметки по безопасности
 
-- Never commit secrets. This repo expects sensitive values in `.env` (ignored by git) or server env vars.
-- Use `.env.example` as a template and keep your real `.env` only locally.
-- Google service account key must be kept out of git (use `credentials.json` locally or an absolute path on server).
+- Никогда не коммитьте секреты. Чувствительные значения должны быть в `.env` (он игнорируется git) или в переменных окружения на сервере.
+- Используйте `.env.example` как шаблон, а реальный `.env` держите только локально.
+- Ключ сервисного аккаунта Google нельзя хранить в репозитории (используйте `credentials.json` локально или абсолютный путь на сервере).
 
-## Production deploy (Linux VPS) — nginx + systemd + gunicorn
+## Продакшн-деплой (Linux VPS) — nginx + systemd + gunicorn
 
-### 1) Server folder layout
+### 1) Структура на сервере
 
-- App code: `/opt/artbeauty`
-- Env file: `/etc/artbeauty/artbeauty.env` (not in git)
-- Google credentials: `/etc/artbeauty/credentials.json` (not in git)
+- Код приложения: `/opt/artbeauty`
+- Файл окружения: `/etc/artbeauty/artbeauty.env` (не в git)
+- Google credentials: `/etc/artbeauty/credentials.json` (не в git)
 
-### 2) Install system deps
+### 2) Установка системных зависимостей
 
-Ubuntu/Debian example:
+Пример для Ubuntu/Debian:
 
 ```bash
 sudo apt update
 sudo apt install -y python3 python3-venv python3-pip nginx
 ```
 
-### 3) Create venv + install requirements
+### 3) Создать venv и установить зависимости
 
 ```bash
 cd /opt/artbeauty
@@ -98,19 +98,19 @@ pip install -r requirements.txt
 pip install gunicorn
 ```
 
-### 4) Create `/etc/artbeauty/artbeauty.env`
+### 4) Создать `/etc/artbeauty/artbeauty.env`
 
-Start from `.env.example`.
+Возьмите за основу `.env.example`.
 
-Recommended for webhook mode:
+Рекомендуемые настройки для webhook-режима:
 - `ENABLE_TELEGRAM_WEBHOOK=1`
-- `WEB_CONCURRENCY=1` (single worker to avoid repeated webhook registration/init races)
-- set `TELEGRAM_WEBHOOK_SECRET_TOKEN` (optional, but recommended)
-- set `TELEGRAM_WEBHOOK_URL` to your public URL, e.g. `https://your-domain.com/telegram/webhook`
+- `WEB_CONCURRENCY=1` (один воркер, чтобы избежать гонок и повторной регистрации webhook)
+- задайте `TELEGRAM_WEBHOOK_SECRET_TOKEN` (опционально, но желательно)
+- задайте `TELEGRAM_WEBHOOK_URL` на ваш публичный URL, например `https://your-domain.com/telegram/webhook`
 
-### 5) Register Telegram webhook (one-off)
+### 5) Зарегистрировать Telegram webhook (один раз)
 
-Run once (recommended approach):
+Запустите один раз (рекомендуемый способ):
 
 ```bash
 cd /opt/artbeauty
@@ -119,14 +119,14 @@ export $(grep -v '^#' /etc/artbeauty/artbeauty.env | xargs)
 python3 -c "from main import setup_telegram_webhook; setup_telegram_webhook()"
 ```
 
-Alternative: set `SET_WEBHOOK_ON_STARTUP=1` (only safe with `WEB_CONCURRENCY=1`).
+Альтернатива: `SET_WEBHOOK_ON_STARTUP=1` (безопасно только при `WEB_CONCURRENCY=1`).
 
-### 6) Nginx config
+### 6) Конфиг nginx
 
-Copy `deploy/nginx-artbeauty.conf` to:
+Скопируйте `deploy/nginx-artbeauty.conf` в:
 - `/etc/nginx/sites-available/artbeauty`
 
-Enable:
+Активируйте:
 
 ```bash
 sudo ln -s /etc/nginx/sites-available/artbeauty /etc/nginx/sites-enabled/artbeauty
@@ -136,10 +136,10 @@ sudo systemctl reload nginx
 
 ### 7) Systemd service
 
-Copy `deploy/artbeauty.service` to:
+Скопируйте `deploy/artbeauty.service` в:
 - `/etc/systemd/system/artbeauty.service`
 
-Enable and start:
+Включите и запустите:
 
 ```bash
 sudo systemctl daemon-reload
